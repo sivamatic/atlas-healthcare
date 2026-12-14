@@ -1,6 +1,10 @@
 # atlas-healthcare: Atlas for a clinic
 
-A finished Atlas: an internal assistant that answers from company documents, cites its sources, never shows a user a document they can't read, and opens tickets only after a person approves them. This build serves staff at a fictional community clinic. The company, people and policies are fictional.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/sivamatic/atlas-healthcare)
+
+A finished Atlas. Atlas is an internal assistant that answers questions from company documents. It cites its sources. It never shows a user a document they are not allowed to read. It opens tickets only after a person approves them.
+
+This build serves staff at a fictional community clinic. The company, people and policies are made up.
 
 What it shows: role-based policies, refusal of any patient health information.
 
@@ -14,7 +18,9 @@ It is the same code as [atlas-starter](https://github.com/sivamatic/atlas-starte
 
 ## Run it
 
-You need Python 3.11 or later. After the install, everything runs offline: a deterministic stand-in model (`LLM_MODE=stub`) and hash embeddings, so no key and no network.
+The easiest way: click the Codespaces badge. The codespace already has the dependencies installed. It also sets `ATLAS_DATA_DIR` and `LLM_MODE=stub`, so skip to the `python -m atlas.cli` line.
+
+On your own computer you need Python 3.11 or later. After the install, everything runs offline. It uses a fake model that always gives the same answer for the same input (`LLM_MODE=stub`) and simple hash embeddings. So you need no API key and no network.
 
 ```
 git clone https://github.com/sivamatic/atlas-healthcare.git
@@ -29,13 +35,16 @@ python tools/eval_gate.py --data-dir examples/healthcare --compare
 python -m pytest -q
 ```
 
-`eval_gate.py` prints recall, citation precision, refusal accuracy and the permission-leak count, and exits non-zero if any falls below `evals.thresholds.json`. CI runs the tests and the gate on every push (`.github/workflows/ci.yml`).
+`eval_gate.py` prints four scores: recall, citation precision, refusal accuracy and the permission-leak count. If any score is worse than its limit in `evals.thresholds.json`, it exits with a non-zero code (a failure). CI (continuous integration) runs the tests and the gate on every push (`.github/workflows/ci.yml`).
 
-To use a real model, set `LLM_MODE=live` and `LLM_BASE_URL` to any OpenAI-compatible endpoint (see `.env.example`). The stub model tests retrieval, permissions and refusals, not a real model's writing.
+To use a real model, set `LLM_MODE=live`. Set `LLM_BASE_URL` to any OpenAI-compatible endpoint (see `.env.example`). The stub model tests retrieval, permissions and refusals. It does not test how well a real model writes.
 
 ## Make your own
 
-Copy `examples/healthcare` to a new folder, write your documents with an `acl:` line each, write the users and at least ten golden cases, point `ATLAS_DATA_DIR` at it and run the gate.
+1. Copy `examples/healthcare` to a new folder.
+2. Write your documents. Give each one an `acl:` line (who may read it).
+3. Write the users and at least ten golden cases (questions with known right answers).
+4. Set `ATLAS_DATA_DIR` to the new folder and run the gate.
 
 ---
 
