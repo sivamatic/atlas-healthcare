@@ -13,7 +13,7 @@ permissions:
   pull-requests: read   # gitleaks lists the commits of a pull request
 
 env:
-  MILESTONES: "week0 or week3 or agent or week4 or week5 or week6 or deploy or task or stretch or pg or speech"
+  MILESTONES: "week0 or week3 or ingest or agent or week4 or week5 or week6 or deploy or task or stretch or pg or speech"
 
 concurrency:
   group: ci-${{ github.ref }}
